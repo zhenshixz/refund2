@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨境电商退款智能分析工具 - 运营设计优化平台</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+    <div class="layout">
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header Filter Bar -->
+            <header class="top-header card">
+                <div class="filter-group">
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="traceOrder" value="trace" checked>
+                            <span class="radio-custom"></span>退款按订单追溯
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="traceOrder" value="no-trace">
+                            <span class="radio-custom"></span>退款不追溯
+                        </label>
+                    </div>
+                    
+                    <div class="divider"></div>
+
+                    <div class="select-group">
+                        <label>统计月份</label>
+                        <input type="month" id="monthSelect" class="form-control" value="2026-03">
+                    </div>
+
+                    <div class="select-group">
+                        <label>下单款号</label>
+                        <div class="search-input-wrapper">
+                            <span class="material-symbols-outlined input-icon">search</span>
+                            <input type="text" id="skuInput" class="form-control with-icon" placeholder="输入下单款号 (如 CW250221092)" value="CW250221092">
+                        </div>
+                    </div>
+
+                    <button id="searchBtn" class="btn btn-primary">
+                        <span class="material-symbols-outlined">youtube_searched_for</span>
+                        查询数据
+                    </button>
+                </div>
+
+                <div class="action-group">
+                    <div class="user-profile">
+                        <div class="avatar">OM</div>
+                        <div class="user-info">
+                            <span class="name">运营主管</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Loading Overlay -->
+            <div id="loadingOverlay" class="loading-overlay hidden">
+                <div class="loader"></div>
+                <p>正在拉取核心退款数据...</p>
+            </div>
+
+            <div id="dashboardContent" class="dashboard-grid">
+                
+                <!-- ROW 1: Product, Metrics & General Charts (Integrated Layout) -->
+                <div class="row align-stretch">
+                    
+                    <!-- Left Column: Product Info -->
+                    <div class="card product-card col-4">
+                        <div class="card-header border-bottom">
+                            <h3>商品基础档案</h3>
+                        </div>
+                        <div class="product-body" style="display: flex; flex-direction: column; flex: 1; justify-content: center;">
+                            <img id="productImage" src="assets/img1.png" alt="商品图片" class="product-img">
+                            <div class="product-details">
+                                <h4 id="productSku">CW250221092</h4>
+                                <div class="people-info">
+                                    <div class="person">
+                                        <span class="material-symbols-outlined">palette</span>
+                                        <div class="person-text">
+                                            <span class="role">设计负责</span>
+                                            <strong id="designLead">张小仙</strong>
+                                        </div>
+                                    </div>
+                                    <div class="person">
+                                        <span class="material-symbols-outlined">campaign</span>
+                                        <div class="person-text">
+                                            <span class="role">运营负责</span>
+                                            <strong id="opsLead">李大牛</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tags-container" id="productTags">
+                                    <!-- Tags injected here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Metrics + Core Charts -->
+                    <div class="col-8 flex-col" style="gap: 20px;">
+                        
+                        <!-- Core Metrics Row -->
+                        <div class="row">
+                            <div class="card metric-card">
+                                <div class="metric-icon bg-blue-light">
+                                    <span class="material-symbols-outlined text-blue">target</span>
+                                </div>
+                                <div class="metric-content">
+                                    <p class="metric-label">目标退款率</p>
+                                    <h3 class="metric-value" id="targetRate">20.0%</h3>
+                                    <p class="metric-desc">基准阈值</p>
+                                </div>
+                            </div>
+                            <div class="card metric-card">
+                                <div class="metric-icon bg-green-light">
+                                    <span class="material-symbols-outlined text-green">shopping_cart</span>
+                                </div>
+                                <div class="metric-content">
+                                    <p class="metric-label">总销量</p>
+                                    <h3 class="metric-value" id="totalSales">12,500</h3>
+                                    <p class="metric-desc">累计统计 (近半年)</p>
+                                </div>
+                            </div>
+                            <div class="card metric-card">
+                                <div class="metric-icon bg-orange-light">
+                                    <span class="material-symbols-outlined text-orange">assignment_return</span>
+                                </div>
+                                <div class="metric-content">
+                                    <p class="metric-label">退款数</p>
+                                    <h3 class="metric-value" id="returnCount">3,500</h3>
+                                    <p class="metric-desc">累计统计 (近半年)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row -->
+                        <div class="row" style="flex: 1;">
+                            <div class="card" style="flex: 1.8; display: flex; flex-direction: column;">
+                                <div class="card-header border-bottom">
+                                    <h3><span class="material-symbols-outlined icon-heading text-blue">auto_graph</span>近半年退款趋势</h3>
+                                </div>
+                                <div class="card-body" style="flex: 1; padding: 12px 20px;">
+                                    <div id="trendChart" class="echart-container" style="height: 280px;"></div>
+                                </div>
+                            </div>
+
+                            <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+                                <div class="card-header border-bottom">
+                                    <h3><span class="material-symbols-outlined icon-heading text-purple">pie_chart</span>退款原因大盘分布</h3>
+                                </div>
+                                <div class="card-body" style="flex: 1; padding: 12px 20px;">
+                                    <div id="reasonPieChart" class="echart-container" style="height: 280px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ROW 2: Dimension Analysis & Part Clustering -->
+                <div class="row">
+                    <!-- Block 1: Color / Size Dimension -->
+                    <div class="card col-6 flex-col">
+                        <div class="card-header border-bottom flex-between">
+                            <h3><span class="material-symbols-outlined icon-heading text-orange">dashboard</span>汇总退款原因明细</h3>
+                            <div class="tab-pills" id="dimTabs">
+                                <button class="pill active" data-type="color">按颜色汇总</button>
+                                <button class="pill" data-type="size">按尺码汇总</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="dimBarChart" class="echart-container" style="height: 350px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Block 2: Part Cluster Analysis -->
+                    <div class="card col-6 flex-col">
+                        <div class="card-header border-bottom">
+                            <h3><span class="material-symbols-outlined icon-heading text-red">accessibility_new</span>退款原因聚类分析 (商品部位)</h3>
+                        </div>
+                        <div class="card-body" style="display: flex; gap: 20px; align-items: flex-start;">
+                            <div id="partDoughnutChart" class="echart-container" style="flex: 1; height: 350px;"></div>
+                            
+                            <div class="comments-section" style="flex: 1.2; height: 350px; overflow-y: auto; padding-right: 8px;">
+                                <h4 class="small-title">具体部位用户原声提取</h4>
+                                <div id="partDetailsList" class="part-details">
+                                    <!-- Injected via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 3: AI Intelligent Optimization Advice -->
+                <div class="row">
+                    <div class="card col-12 gradient-card mb-4" style="margin-bottom: 24px;">
+                        <div class="card-header border-bottom">
+                            <div class="ai-title">
+                                <span class="material-symbols-outlined ai-icon">smart_toy</span>
+                                <h3>AI 智能优化建议清单</h3>
+                            </div>
+                        </div>
+                        <div class="card-body" style="padding: 24px;">
+                            <div class="ai-advice-wrapper" id="aiAdviceCards">
+                                <!-- AI Content injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
